@@ -2,7 +2,7 @@
 name = "ebrains-storage"
 description = "Python client interface for EBRAINS Collaboratory Drive and Bucket storage (formerly ebrains-drive)"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "Apache-2.0"
 authors = [
   {name = "EBRAINS", email = "support@ebrains.eu"}

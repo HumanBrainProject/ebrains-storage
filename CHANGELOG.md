@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 This file starts at version 0.7.0; for earlier releases, see the git tags and the release history on PyPI, under [ebrains-storage](https://pypi.org/project/ebrains-storage/#history) from 0.9.0 and [ebrains-drive](https://pypi.org/project/ebrains-drive/#history) before it.
 
+## Unreleased
+
+### Removed
+
+- Support for Python 3.9, which reached end of life in October 2025. Python 3.10 or later is now required.
+
 ## 0.9.0 — 2026-11-03
 
 This release renames the package. It contains no other changes.
