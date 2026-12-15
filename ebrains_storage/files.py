@@ -7,7 +7,7 @@ from typing import Any, Dict
 import requests
 from tqdm import tqdm
 from ebrains_storage.exceptions import DoesNotExist
-from ebrains_storage.utils import querystr, on_401_raise_unauthorized
+from ebrains_storage.utils import querystr, on_401_raise_unauthorized, quote_object_name
 
 # Note: only files and dirs with contents is assigned an ID; else their ID is set to all zeros
 ZERO_OBJ_ID = "0000000000000000000000000000000000000000"
@@ -395,7 +395,8 @@ class DataproxyFile:
     def get_download_link(self):
         """n.b. this download link expires in the order of seconds"""
         resp = self.client.get(
-            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{self.name}", params={"redirect": False}
+            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{quote_object_name(self.name)}",
+            params={"redirect": False},
         )
         return resp.json().get("url")
 
@@ -420,7 +421,9 @@ class DataproxyFile:
 
     @on_401_raise_unauthorized("Unauthorized")
     def delete(self):
-        resp = self.client.delete(f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{self.name}")
+        resp = self.client.delete(
+            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{quote_object_name(self.name)}"
+        )
         json_resp = resp.json()
         if "failures" in json_resp:
             assert len(json_resp.get("failures")) == 0
@@ -484,7 +487,7 @@ class DataproxyFile:
         if dst_name is not None:
             params["name"] = dst_name
         self.client.put(
-            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{self.name}/copy",
+            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{quote_object_name(self.name)}/copy",
             params=params,
             expected=(200, 201),
         )
@@ -526,7 +529,7 @@ class DataproxyFile:
             else:
                 raise FileExistsError(f"Object with name = `{newname}` already exists in bucket `{self.bucket.name}`.")
         self.client.patch(
-            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{self.name}",
+            f"/v1/{self.bucket.target}/{self.bucket.dataproxy_entity_name}/{quote_object_name(self.name)}",
             params={"send_success_email": str(send_success_email).lower()},
             json={"rename": {"target_name": newname}},
             expected=(200, 201),

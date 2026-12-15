@@ -3,7 +3,7 @@ import random
 import inspect
 from functools import wraps
 from typing import Type
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 import os
 
 from ebrains_storage.exceptions import ClientHttpError, DoesNotExist, Unauthorized
@@ -13,6 +13,15 @@ def randstring(length=0):
     if length == 0:
         length = random.randint(1, 30)
     return "".join(random.choice(string.lowercase) for i in range(length))
+
+
+def quote_object_name(name: str) -> str:
+    """Percent-encode a data-proxy object name for use in an API URL path.
+
+    Characters such as ``#``, ``?`` and ``%`` would otherwise end the path or be
+    decoded by the server. ``/`` is kept, since it separates the folders of a name.
+    """
+    return quote(name, safe="/")
 
 
 def _raise_on(http_code: int, Ex: Type[Exception]):
@@ -100,6 +109,7 @@ def utf8lize(obj):
         return obj.encode("utf-8")
 
     return obj
+
 
 def _multipart_setting(name: str, default: int) -> int:
     """Read one of the multipart settings from the environment.
