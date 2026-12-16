@@ -454,3 +454,60 @@ def test_multipart_upload_raises_on_missing_server_field(tmp_path, put_side_effe
     with ctx:
         with pytest.raises(UpstreamAPIException):
             bucket.multipart_upload(str(f), "dest/bad.bin")
+
+
+# Object names suggested by the data-proxy team for testing special characters, with their path encoding
+SPECIAL_NAMES = [
+    ("sample.txt", "sample.txt"),
+    ("file+name.txt", "file%2Bname.txt"),
+    ("a&b.txt", "a%26b.txt"),
+    ("file#1.txt", "file%231.txt"),
+    ("what?.txt", "what%3F.txt"),
+    ("50%off.txt", "50%25off.txt"),
+    ("50%20off.txt", "50%2520off.txt"),
+    ("café-test.txt", "caf%C3%A9-test.txt"),
+    ("dir/my file.txt", "dir/my%20file.txt"),
+]
+
+
+@pytest.mark.parametrize("name,encoded", SPECIAL_NAMES)
+@patch("ebrains_storage.bucket.EBRAINS_STORAGE_MULTIPART_CHUNK_SIZE", MULTIPART_CHUNK_SIZE)
+def test_object_names_are_percent_encoded_in_api_paths(tmp_path, name, encoded):
+    """Unencoded, ``#`` and ``?`` would end the path and ``%XX`` would be decoded by the server."""
+    from ebrains_storage.files import DataproxyFile
+
+    client = MagicMock()
+    client.put.return_value = MockHttpResp({"url": "http://presigned.example.com/", "uploadId": "uid"})
+    client.get.return_value = MockHttpResp({"url": "http://presigned.example.com/"})
+    client.delete.return_value = MockHttpResp({"failures": []})
+    bucket = Bucket.from_json(client, bucket_json)
+    bucket.get_file = MagicMock()
+    path = f"/v1/buckets/foo/{encoded}"
+
+    with patch("requests.request") as mocked_request:
+        mocked_request.return_value = MockHttpResp({})
+        bucket.upload(BytesIO(b"data"), name)
+    assert client.put.call_args.args[0] == path
+
+    data = tmp_path / "big.bin"
+    data.write_bytes(b"D" * (MULTIPART_CHUNK_SIZE + 1))
+    client.put.reset_mock()
+    with patch("requests.Session") as MockSession:
+        MockSession.return_value.put.return_value = MockPresignedResp()
+        bucket.multipart_upload(str(data), name)
+    assert [c.args[0] for c in client.put.call_args_list] == [
+        f"{path}/multipart",
+        f"{path}/multipart/uid/1",
+        f"{path}/multipart/uid/2",
+        f"{path}/multipart/uid",
+    ]
+
+    f = DataproxyFile(client, bucket, hash="h", last_modified="n", bytes=1, name=name, content_type="t")
+    f.get_download_link()
+    assert client.get.call_args.args[0] == path
+    f.delete()
+    assert client.delete.call_args.args[0] == path
+    f.copy_to("copy.txt", overwrite=True)
+    assert client.put.call_args.args[0] == f"{path}/copy"
+    f.rename("renamed.txt", overwrite=True)
+    assert client.patch.call_args.args[0] == path

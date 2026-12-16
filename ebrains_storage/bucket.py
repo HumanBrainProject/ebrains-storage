@@ -9,6 +9,7 @@ from ebrains_storage.exceptions import DoesNotExist, InvalidParameter, UpstreamA
 from ebrains_storage.files import BucketDir, DataproxyFile
 from ebrains_storage.utils import (
     on_401_raise_unauthorized,
+    quote_object_name,
     EBRAINS_STORAGE_MULTIPART_CHUNK_SIZE,
     EBRAINS_STORAGE_MULTIPART_THRESHOLD,
 )
@@ -217,7 +218,7 @@ class Bucket(object):
 
         if not upload_id:
             resp = self.client.put(
-                f"/v1/{self.target}/{self.dataproxy_entity_name}/{filename}/multipart",
+                f"/v1/{self.target}/{self.dataproxy_entity_name}/{quote_object_name(filename)}/multipart",
                 timeout=timeout,
             )
             upload_id = resp.json().get("uploadId")
@@ -243,7 +244,7 @@ class Bucket(object):
                     if not chunk:
                         break
                     resp = self.client.put(
-                        f"/v1/{self.target}/{self.dataproxy_entity_name}/{filename}/multipart/{upload_id}/{part_number}",
+                        f"/v1/{self.target}/{self.dataproxy_entity_name}/{quote_object_name(filename)}/multipart/{upload_id}/{part_number}",
                         params={"redirect": "false"},
                         timeout=timeout,
                     )
@@ -267,7 +268,7 @@ class Bucket(object):
                 filehandle.close()
 
         resp = self.client.put(
-            f"/v1/{self.target}/{self.dataproxy_entity_name}/{filename}/multipart/{upload_id}",
+            f"/v1/{self.target}/{self.dataproxy_entity_name}/{quote_object_name(filename)}/multipart/{upload_id}",
             params={"redirect": "false"},
             json=etag_maps,
             timeout=timeout,
@@ -298,7 +299,9 @@ class Bucket(object):
             # use multipart upload to stay way below 5G gateway limit
             return self.multipart_upload(filelike, filename, **kwargs)
         filename = filename.lstrip("/")
-        resp = self.client.put(f"/v1/{self.target}/{self.dataproxy_entity_name}/{filename}", **kwargs)
+        resp = self.client.put(
+            f"/v1/{self.target}/{self.dataproxy_entity_name}/{quote_object_name(filename)}", **kwargs
+        )
         upload_url = resp.json().get("url")
         if upload_url is None:
             raise UpstreamAPIException(f"Bucket.upload did not get upload url.")

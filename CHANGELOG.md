@@ -9,6 +9,10 @@ This file starts at version 0.7.0; for earlier releases, see the git tags and th
 
 - Support for Python 3.9, which reached end of life in October 2025. Python 3.10 or later is now required.
 
+### Fixed
+
+- Bucket objects whose names contain `#` or `?` could not be downloaded, uploaded, copied, renamed or deleted, and in a name containing `%` followed by two hex digits, such as `50%20off.txt`, the data-proxy decoded the escape and acted on a different object. Object names are now percent-encoded in data-proxy API paths.
+
 ## 0.9.0 — 2026-11-03
 
 This release renames the package. It contains no other changes.
