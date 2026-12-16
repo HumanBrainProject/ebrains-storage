@@ -80,7 +80,7 @@
   ],
   "codeRepository": "https://github.com/HumanBrainProject/ebrains-storage/",
   "dateCreated": "2020-09-11",
-  "dateModified": "2026-11-03",
+  "dateModified": "2026-12-16",
   "datePublished": "2020-12-14",
   "description": "Python client interface for EBRAINS Collaboratory Drive (Seafile) and Bucket (Data-Proxy) storage. Based on the Seafile Python SDK.",
   "downloadUrl": "https://files.pythonhosted.org/packages/46/bf/68fed3504a7e67190a84173d89da41b7db2fae3aef47f31c7d558d48253a/ebrains_storage-0.9.0.tar.gz",
@@ -89,12 +89,12 @@
   "name": "ebrains-storage",
   "operatingSystem": ["Linux", "Windows", "MacOS"],
   "programmingLanguage": "Python 3",
-  "releaseNotes": "https://github.com/HumanBrainProject/ebrains-storage/blob/0.9.0/CHANGELOG.md",
+  "releaseNotes": "https://github.com/HumanBrainProject/ebrains-storage/blob/0.10.0/CHANGELOG.md",
   "softwareRequirements": [
     "https://pypi.org/project/requests/",
     "https://pypi.org/project/tqdm/"
   ],
-  "version": "0.9.0",
+  "version": "0.10.0",
   "codemeta:contIntegration": {
     "id": "https://gitlab.ebrains.eu/data-services/ebrains-storage/-/pipelines"
   },

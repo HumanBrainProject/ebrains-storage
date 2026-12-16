@@ -3,7 +3,17 @@
 All notable changes to this project are documented here.
 This file starts at version 0.7.0; for earlier releases, see the git tags and the release history on PyPI, under [ebrains-storage](https://pypi.org/project/ebrains-storage/#history) from 0.9.0 and [ebrains-drive](https://pypi.org/project/ebrains-drive/#history) before it.
 
-## Unreleased
+## 0.10.0 — 2026-12-16
+
+`DataproxyFile.copy_to()` no longer replaces an existing object without warning: pass `overwrite=True` to keep the old behaviour. This release also requires Python 3.10 or later.
+
+### Added
+
+- `DataproxyFile.copy_to(overwrite=..., send_success_email=...)`, as in `rename()`.
+
+### Changed
+
+- `DataproxyFile.copy_to()` checks the source and the destination before the request, because the data-proxy accepts every copy and reports a failure only by email. It raises `DoesNotExist` if the object is no longer in the bucket, and `FileExistsError` if an object at the destination has the destination name, unless `overwrite=True`. Previously it returned `True` for a copy that could not succeed, and replaced an existing object without warning.
 
 ### Removed
 
@@ -12,6 +22,7 @@ This file starts at version 0.7.0; for earlier releases, see the git tags and th
 ### Fixed
 
 - Bucket objects whose names contain `#` or `?` could not be downloaded, uploaded, copied, renamed or deleted, and in a name containing `%` followed by two hex digits, such as `50%20off.txt`, the data-proxy decoded the escape and acted on a different object. Object names are now percent-encoded in data-proxy API paths.
+- `Bucket.multipart_upload()` failed for a file in a directory the user cannot write to, because it keeps its resume manifest next to the file. The manifest now goes in the system temp directory when that happens.
 
 ## 0.9.0 — 2026-11-03
 
